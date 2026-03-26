@@ -91,6 +91,7 @@ E.g, `\'(\"--verbose\" \"--dangerously-skip-permissions\")'"
 (defcustom claudemacs-tool-registry
   '((claude :program "claude" :switches nil)
     (codex :program "codex" :switches nil)
+    (cursor :program "cursor-agent" :switches nil)
     (gemini :program "gemini-cli" :switches nil))
   "Registry of AI coding tools available for use with claudemacs.
 Each entry is a list of the form (TOOL-NAME PLIST) where PLIST contains:
@@ -307,6 +308,7 @@ Returns '--resume' for claude, 'resume' for codex, '--resume' for others."
   (pcase tool
     ('claude "--resume")
     ('codex "resume")
+    ('cursor "--resume")
     (_ "--resume")))
 
 (defun claudemacs--get-continue-args (tool)
@@ -318,6 +320,7 @@ Returns a list of arguments to branch from the most recent session.
   (pcase tool
     ('claude '("--continue" "--fork-session"))
     ('codex '("resume" "--last"))
+    ('cursor '("--continue"))
     ('gemini '("--resume"))
     (_ '("--continue"))))
 
@@ -889,7 +892,8 @@ tool-specific equivalents."
              ((string= arg "--dangerous-skip-permissions")
               (cond
                ((eq tool 'claude) "--dangerously-skip-permissions")
-               ((eq tool 'codex) "--dangerously-bypass-approvals-and-sandbox")
+                ((eq tool 'codex) "--dangerously-bypass-approvals-and-sandbox")
+                ((eq tool 'cursor) "--force")
                (t arg)))  ; Unknown tool, pass through
              ;; All other args pass through unchanged
              (t arg)))
